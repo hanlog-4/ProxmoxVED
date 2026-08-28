@@ -16,6 +16,10 @@ var_version="${var_version:-12}"
 #var_arm64="${var_arm64:-no}" # unset = ask the user; set yes/no only when verified
 var_unprivileged="${var_unprivileged:-1}"
 
+export var_git_sync="${var_git_sync:-}"
+export var_github_token="${var_github_token:-}"
+export var_gitlab_token="${var_gitlab_token:-}"
+
 header_info "$APP"
 variables
 color
@@ -33,7 +37,11 @@ function update_script() {
 
   msg_info "Updating ${APP}"
   $STD apt update
-  $STD apt install -y cgit fcgiwrap git nginx
+  if [[ -f /etc/cron.daily/git-sync ]]; then
+    $STD apt install -y cgit cron fcgiwrap git jq nginx
+  else
+    $STD apt install -y cgit fcgiwrap git nginx
+  fi
   msg_ok "Updated ${APP}"
 
   msg_info "Restarting Services"
@@ -53,3 +61,7 @@ echo -e "${INFO}${YW}Access it using the following URL:${CL}"
 echo -e "${GATEWAY}${BGN}http://${IP}${CL}"
 echo -e "${INFO}${YW}Place bare git repositories in:${CL}"
 echo -e "${TAB}${BGN}/var/lib/git${CL}"
+if [[ "${var_git_sync,,}" =~ ^(y|yes)$ ]]; then
+  echo -e "${INFO}${YW}Automated GitHub/GitLab mirrors run daily; tokens live in:${CL}"
+  echo -e "${TAB}${BGN}/etc/git-sync.conf${CL}"
+fi

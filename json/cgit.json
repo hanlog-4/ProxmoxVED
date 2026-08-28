@@ -30,6 +30,27 @@
     "username": null,
     "password": null
   },
+  "app_vars": [
+    {
+      "name": "var_git_sync",
+      "label": "Automated GitHub/GitLab Backups",
+      "type": "boolean",
+      "default": "no",
+      "help": "Mirrors all repositories of the given accounts into /var/lib/git via a daily cron job. Tokens are prompted for when enabled."
+    },
+    {
+      "name": "var_github_token",
+      "label": "GitHub Token",
+      "type": "password",
+      "secret": true
+    },
+    {
+      "name": "var_gitlab_token",
+      "label": "GitLab Token",
+      "type": "password",
+      "secret": true
+    }
+  ],
   "notes": [
     {
       "text": "Place bare repositories in /var/lib/git (e.g. git clone --bare <url> /var/lib/git/<name>.git). cgit scans this directory and lists every repository it can read.",
@@ -37,6 +58,10 @@
     },
     {
       "text": "cgit has no built-in authentication. Put it behind a reverse proxy with authentication before exposing it to the internet.",
+      "type": "warning"
+    },
+    {
+      "text": "Automated GitHub/GitLab mirrors include private repositories, and cgit serves everything it scans without authentication. Restrict access to the web UI if it is reachable beyond your LAN.",
       "type": "warning"
     }
   ]
