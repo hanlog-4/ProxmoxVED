@@ -2,7 +2,7 @@
 
 # Copyright (c) 2021-2026 community-scripts ORG
 # Author: Hannes Logeke (hanlog-4)
-# License: MIT | https://github.com/community-scripts/ProxmoxVED/raw/main/LICENSE
+# License: MIT | https://github.com/community-scripts/DevScripts/raw/main/LICENSE
 # Source: https://git.zx2c4.com/cgit/
 
 source /dev/stdin <<<"$FUNCTIONS_FILE_PATH"
@@ -21,16 +21,13 @@ $STD apt install -y \
   nginx
 msg_ok "Installed Dependencies"
 
-msg_info "Setting up Repository Directory"
-mkdir -p /var/lib/git
-chown -R www-data:www-data /var/lib/git
-msg_ok "Set up Repository Directory"
-
 msg_info "Configuring cgit"
+mkdir -p /var/lib/git
 cat <<EOF >/etc/cgitrc
 css=/cgit.css
 logo=/cgit.png
 favicon=/favicon.ico
+virtual-root=/
 scan-path=/var/lib/git
 EOF
 msg_ok "Configured cgit"
@@ -56,12 +53,8 @@ server {
   }
 }
 EOF
-ln -sf /etc/nginx/sites-available/cgit /etc/nginx/sites-enabled/cgit
-rm -f /etc/nginx/sites-enabled/default
-$STD nginx -t
 systemctl enable -q --now fcgiwrap
-systemctl enable -q --now nginx
-systemctl reload nginx
+nginx_enable_site "cgit"
 msg_ok "Configured Nginx"
 
 motd_ssh
